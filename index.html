@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pratishtha 2026 — Event Tickets Store</title>
+
+    <!-- Tailwind + fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --indigo: #4a55a2;
+        --teal: #008080;
+        --muted: #6b7280;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Poppins", system-ui, Segoe UI, Roboto, Arial;
+        margin: 0;
+        background: linear-gradient(180deg, #eef2ff 0%, #f7fafc 50%);
+        color: #0f172a;
+      }
+
+      /* Preloader (optional) */
+      #preloader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        background: linear-gradient(
+          135deg,
+          rgba(74, 85, 162, 0.95),
+          rgba(0, 128, 128, 0.95)
+        );
+        color: #fff;
+        flex-direction: column;
+      }
+      .loader {
+        width: 64px;
+        height: 64px;
+        border-radius: 999px;
+        border: 6px solid rgba(255, 255, 255, 0.18);
+        border-top-color: #fff;
+        animation: spin 0.9s linear infinite;
+        margin-bottom: 12px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      header {
+        backdrop-filter: blur(6px);
+        background: rgba(255, 255, 255, 0.85);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .logo {
+        font-family: "Pacifico", cursive;
+        font-size: 1.5rem;
+        color: var(--indigo);
+      }
+      .nav-link {
+        color: #334155;
+        font-weight: 600;
+      }
+      .nav-link:hover {
+        color: var(--indigo);
+        transform: translateY(-2px);
+      }
+      .hamburger {
+        display: none;
+      }
+
+      .hero {
+        border-radius: 14px;
+        padding: 3.5rem;
+        color: #fff;
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.12);
+      }
+      .hero-title {
+        font-family: "Pacifico", cursive;
+        font-size: 3.2rem;
+      }
+      .hero-sub {
+        opacity: 0.95;
+      }
+
+      .gradient-btn {
+        background-image: linear-gradient(90deg, var(--indigo), var(--teal));
+        color: white;
+      }
+      .gradient-btn:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      }
+
+      .event-card {
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .event-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        display: block;
+      }
+      .fade-in-up {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: all 450ms cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+      .fade-in-up.show {
+        opacity: 1;
+        transform: none;
+      }
+
+      .pop-in {
+        animation: popIn 0.48s cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+      @keyframes popIn {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .badge-bounce {
+        animation: bounceBadge 0.8s ease;
+      }
+      @keyframes bounceBadge {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-8px);
+        }
+        60% {
+          transform: translateY(-4px);
+        }
+      }
+
+      #toast-container {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (max-width: 880px) {
+        .hero-title {
+          font-size: 2.1rem;
+        }
+        nav.desktop {
+          display: none;
+        }
+        .hamburger {
+          display: inline-flex;
+        }
+        #mobile-menu {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader (disabled by default)
+<div id="preloader" aria-hidden="false">
+  <div class="loader" role="img" aria-label="Loading"></div>
+  <div style="font-weight:700;font-size:1.05rem">Pratishtha 2026</div>
+</div>
+-->
+
+    <!-- Header -->
+    <header class="shadow-sm">
+      <div
+        class="container mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-4">
+          <div class="logo">🎟 Pratishtha</div>
+          <div class="text-sm text-gray-500 hidden md:block">
+            College Fest • 2026 Passes
+          </div>
+        </div>
+
+        <!-- Desktop nav -->
+        <nav class="desktop flex items-center gap-6">
+          <a href="#home" class="nav-link" data-target="home">Home</a>
+          <a href="#events" class="nav-link" data-target="events">Events</a>
+          <a href="#cart" class="nav-link" data-target="cart">Cart</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+          <div class="relative">
+            <button
+              id="open-cart"
+              aria-label="Open cart"
+              class="text-2xl text-gray-700 hover:text-indigo-700"
+            >
+              <i class="fas fa-shopping-cart"></i>
+            </button>
+            <div
+              id="cart-badge"
+              class="absolute -top-2 -right-3 bg-teal-600 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs font-bold"
+            >
+              0
+            </div>
+          </div>
+
+          <button
+            id="hamburger"
+            class="hamburger p-2 rounded-md text-gray-700 hover:bg-gray-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 8h16M4 16h16"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile menu hidden by default -->
+      <div
+        id="mobile-menu"
+        class="bg-white border-t shadow-sm md:hidden"
+        style="display: none"
+      >
+        <div class="container mx-auto px-4 py-3 flex flex-col gap-2">
+          <a href="#home" class="py-2 nav-link" data-target="home">Home</a>
+          <a href="#events" class="py-2 nav-link" data-target="events"
+            >Events</a
+          >
+          <a href="#cart" class="py-2 nav-link" data-target="cart">Cart</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast container (single instance) -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <main class="container mx-auto px-4 py-8">
+      <!-- HOME -->
+      <section id="home" class="page-section">
+        <div
+          class="hero mb-10"
+          style="
+            background-image: linear-gradient(
+                135deg,
+                rgba(74, 85, 162, 0.95),
+                rgba(0, 128, 128, 0.95)
+              ),
+              url('https://i.ytimg.com/vi/g_Gpj19p3AU/hqdefault.jpg');
+          "
+        >
+          <div class="max-w-4xl mx-auto text-center">
+            <h1 class="hero-title">Pratishtha — 2026</h1>
+            <p class="hero-sub mt-2 text-lg">
+              Join the college's biggest fest — workshops, esports, sports &
+              culture. Grab your passes now!
+            </p>
+            <div class="mt-6 flex justify-center gap-4">
+              <a
+                href="#events"
+                data-target="events"
+                class="gradient-btn px-6 py-3 rounded-full font-semibold"
+                >Explore Events</a
+              >
+              <a
+                href="#cart"
+                data-target="cart"
+                class="px-6 py-3 rounded-full border border-white/40 text-white/90 hover:opacity-90"
+                >View Cart</a
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-12">
+          <h2 class="text-3xl font-bold text-indigo-700 mb-6 text-center">
+            Featured
+          </h2>
+          <div
+            id="featured-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          ></div>
+        </div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="events" class="page-section" style="display: none">
+        <h2 class="text-3xl font-bold text-indigo-700 mb-6 text-center">
+          All Events
+        </h2>
+
+        <div class="flex justify-center gap-3 mb-8 flex-wrap">
+          <button
+            class="filter-btn px-4 py-2 rounded-full bg-indigo-500 text-white font-semibold active"
+            data-cat="all"
+          >
+            All Events
+          </button>
+          <button
+            class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700"
+            data-cat="Aurum"
+          >
+            Aurum (Esports)
+          </button>
+          <button
+            class="filter-btn px-4 py-2 rounded-full bg-gray-100 text-gray-700"
+            data-cat="Olympus"
+          >
+            Olympus (Sports)
+          </button>
+        </div>
+
+        <div
+          id="events-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        ></div>
+      </section>
+
+      <!-- CART -->
+      <section id="cart" class="page-section" style="display: none">
+        <h2 class="text-3xl font-bold text-indigo-700 mb-6 text-center">
+          Your Cart
+        </h2>
+        <div id="cart-list" class="flex flex-col gap-4 mb-6"></div>
+        <div class="flex justify-end items-center gap-6">
+          <div class="text-lg font-semibold">
+            Total: <span id="cart-total" class="text-teal-600">₹0</span>
+          </div>
+          <button
+            id="go-checkout"
+            class="gradient-btn px-6 py-3 rounded-full font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled
+          >
+            Proceed to Checkout
+          </button>
+        </div>
+      </section>
+
+      <!-- CHECKOUT -->
+      <section id="checkout" class="page-section" style="display: none">
+        <h2 class="text-3xl font-bold text-indigo-700 mb-6 text-center">
+          Checkout
+        </h2>
+        <form
+          id="checkout-form"
+          class="max-w-xl mx-auto bg-white p-6 rounded-xl shadow"
+        >
+          <div class="mb-4">
+            <label class="block text-sm font-semibold mb-2">Full Name *</label>
+            <input
+              id="cf-name"
+              class="w-full p-3 border border-gray-200 rounded"
+              required
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-semibold mb-2"
+              >College Email *</label
+            >
+            <input
+              id="cf-email"
+              type="email"
+              class="w-full p-3 border border-gray-200 rounded"
+              required
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-semibold mb-2"
+              >PRN / Student ID *</label
+            >
+            <input
+              id="cf-prn"
+              class="w-full p-3 border border-gray-200 rounded"
+              required
+            />
+          </div>
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2"
+              >Tickets (auto-filled)</label
+            >
+            <input
+              id="cf-qty"
+              type="number"
+              min="1"
+              class="w-full p-3 border border-gray-200 rounded"
+              required
+            />
+          </div>
+          <div class="flex gap-3">
+            <button
+              type="submit"
+              class="gradient-btn px-6 py-3 rounded-full font-semibold w-full"
+            >
+              Confirm Booking
+            </button>
+            <button
+              type="button"
+              id="checkout-cancel"
+              class="px-6 py-3 rounded-full border w-full"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- CONFIRMATION -->
+      <section id="confirmation" class="page-section" style="display: none">
+        <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow pop-in">
+          <div class="text-center">
+            <svg
+              class="mx-auto mb-3"
+              width="76"
+              height="76"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M12 22C17.522 22 22 17.522 22 12 22 6.477 17.522 2 12 2 6.477 2 2 6.477 2 12 2 17.522 6.477 22 12 22Z"
+                fill="#10B981"
+              />
+              <path
+                d="M16.2 9l-5.05 6L8 12.9"
+                stroke="#fff"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h2 class="text-2xl font-bold text-teal-600 mb-2">
+              Booking Successful!
+            </h2>
+            <p class="text-gray-600 mb-6">
+              Your tickets are confirmed. Check the booking summary below.
+            </p>
+          </div>
+          <div id="confirmation-summary" class="text-left"></div>
+          <div class="text-center mt-6">
+            <button
+              id="back-home"
+              class="gradient-btn px-6 py-3 rounded-full text-white font-semibold"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer
+      class="mt-12 py-6 bg-gradient-to-r from-indigo-700 to-teal-600 text-white text-center"
+    >
+      <div class="container mx-auto px-4">
+        <div class="font-semibold">
+          Pratishtha 2026 • Shah & Anchor Kutchi Engg. College
+        </div>
+        <div class="text-sm opacity-80 mt-1">Made for college project demo</div>
+      </div>
+    </footer>
+
+    <!-- Font Awesome (single include) -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+      defer
+    ></script>
+
+    <script>
+      // ---------------- DATA ----------------
+      const EVENTS = [
+        {
+          id: 1,
+          name: "Pratishtha Ultimate Pass",
+          date: "Feb 08, 2026",
+          price: 1500,
+          category: "main",
+          image: "https://i.ytimg.com/vi/g_Gpj19p3AU/hqdefault.jpg",
+          featured: true,
+        },
+        {
+          id: 2,
+          name: "BGMI Masters Series",
+          date: "Feb 16, 2026",
+          price: 150,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fesports%2Fbgmi.webp&w=3840",
+          featured: true,
+        },
+        {
+          id: 3,
+          name: "FIFA",
+          date: "Feb 16, 2026",
+          price: 100,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?url=%2Faurum%2FFIFA.webp&w=640&q=75",
+        },
+        {
+          id: 4,
+          name: "Crime Scene Investigation",
+          date: "Feb 17, 2026",
+          price: 120,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?url=%2Faurum%2FCSI.webp&w=640&q=75",
+        },
+        {
+          id: 5,
+          name: "Escape Room",
+          date: "Feb 17, 2026",
+          price: 80,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?url=%2Faurum%2FEscapeRoom.webp&w=640&q=75",
+        },
+        {
+          id: 6,
+          name: "Valorant Masters",
+          date: "Feb 18, 2026",
+          price: 200,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fesports%2Fvalo.webp&w=3840",
+        },
+        {
+          id: 7,
+          name: "Midtown Madness",
+          date: "Feb 18, 2026",
+          price: 250,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?url=%2Faurum%2FF1racing.webp&w=640&q=75",
+        },
+        {
+          id: 8,
+          name: "Mortal Kombat",
+          date: "Feb 19, 2026",
+          price: 180,
+          category: "Aurum",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?url=%2Faurum%2FMortalKombat.webp&w=640&q=75",
+        },
+        {
+          id: 9,
+          name: "Cricket Mania",
+          date: "Feb 08, 2026",
+          price: 100,
+          category: "Olympus",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fphases%2Folympus.webp&w=3840",
+        },
+        {
+          id: 10,
+          name: "Football Frenzy",
+          date: "Feb 09, 2026",
+          price: 100,
+          category: "Olympus",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fphases%2Folympus.webp&w=3840",
+        },
+        {
+          id: 11,
+          name: "Kabaddi Clash",
+          date: "Feb 15, 2026",
+          price: 50,
+          category: "Olympus",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fphases%2Folympus.webp&w=3840",
+        },
+        {
+          id: 12,
+          name: "Tug-of-War Challenge",
+          date: "Feb 16, 2026",
+          price: 50,
+          category: "Olympus",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fphases%2Folympus.webp&w=3840",
+        },
+        {
+          id: 13,
+          name: "Volleyball Tournament",
+          date: "Feb 15, 2026",
+          price: 80,
+          category: "Olympus",
+          image:
+            "https://pratishtha-web.vercel.app/_next/image?q=75&url=%2Fphases%2Folympus.webp&w=3840",
+        },
+      ];
+
+      const STORAGE_KEY = "pratishtha_cart_v1";
+
+      // ---------------- HELPERS ----------------
+      const qs = (s) => document.querySelector(s);
+      const qsa = (s) => Array.from(document.querySelectorAll(s));
+
+      function getCart() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveCart(cart) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+        updateCartBadge();
+      }
+      function updateCartBadge() {
+        const badge = qs("#cart-badge");
+        const total = getCart().reduce((s, i) => s + (i.quantity || 0), 0);
+        badge.textContent = total;
+        if (total > 0) {
+          badge.classList.add("badge-bounce");
+          setTimeout(() => badge.classList.remove("badge-bounce"), 800);
+        }
+      }
+      function showToast(msg, type = "info") {
+        const container = qs("#toast-container");
+        const el = document.createElement("div");
+        el.className = "bg-white p-4 rounded shadow-lg max-w-xs";
+        el.style.borderLeft =
+          type === "success"
+            ? "4px solid #10B981"
+            : type === "error"
+            ? "4px solid #ef4444"
+            : "4px solid #4f46e5";
+        el.innerHTML = `<div class="font-semibold mb-1">${msg}</div>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+        }, 2800);
+        setTimeout(() => el.remove(), 3300);
+      }
+
+      function escapeHtml(s) {
+        return (s + "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      }
+
+      // ---------------- RENDERERS ----------------
+      function renderFeatured() {
+        const container = qs("#featured-grid");
+        container.innerHTML = "";
+        const featured = EVENTS.filter((e) => e.featured || e.id === 1).slice(
+          0,
+          6
+        );
+        featured.forEach((evt, i) => {
+          const card = document.createElement("article");
+          card.className =
+            "event-card bg-white shadow p-0 overflow-hidden fade-in-up";
+          card.dataset.id = evt.id;
+          card.innerHTML = `
+      <img src="${evt.image}" alt="${escapeHtml(evt.name)}" loading="lazy" />
+      <div class="p-4">
+        <h3 class="font-bold text-indigo-700">${escapeHtml(evt.name)}</h3>
+        <p class="text-sm text-gray-500 mt-1">${escapeHtml(evt.date)}</p>
+        <div class="mt-3 flex items-center justify-between">
+          <div class="text-lg font-semibold text-teal-600">₹${evt.price}</div>
+          <button data-id="${
+            evt.id
+          }" class="book-btn gradient-btn px-3 py-1 rounded-full text-sm">Book Now</button>
+        </div>
+      </div>
+    `;
+          container.appendChild(card);
+          setTimeout(() => card.classList.add("show"), i * 90);
+        });
+      }
+
+      function renderEventsGrid(filter = "all") {
+        const container = qs("#events-grid");
+        container.innerHTML = "";
+        let list = EVENTS.filter((e) => e.category !== "main");
+        if (filter !== "all")
+          list = EVENTS.filter((e) => e.category === filter);
+        list.forEach((evt, idx) => {
+          const card = document.createElement("article");
+          card.className = "event-card bg-white shadow fade-in-up";
+          card.dataset.id = evt.id;
+          card.innerHTML = `
+      <img src="${evt.image}" alt="${escapeHtml(evt.name)}" loading="lazy" />
+      <div class="p-4 flex flex-col">
+        <h3 class="font-bold text-indigo-700">${escapeHtml(evt.name)}</h3>
+        <p class="text-sm text-gray-500 mt-1">${escapeHtml(evt.date)}</p>
+        <p class="mt-2 text-teal-600 font-semibold">₹${evt.price}</p>
+        <div class="mt-3">
+          <button data-id="${
+            evt.id
+          }" class="book-btn gradient-btn px-4 py-2 rounded-full font-semibold">Book Now</button>
+        </div>
+      </div>
+    `;
+          container.appendChild(card);
+          setTimeout(() => card.classList.add("show"), idx * 80);
+        });
+      }
+
+      function renderCart() {
+        const list = getCart();
+        const container = qs("#cart-list");
+        container.innerHTML = "";
+        const goCheckout = qs("#go-checkout");
+        if (list.length === 0) {
+          container.innerHTML = `<div class="p-8 text-center text-gray-500 bg-white rounded-xl">Your cart is empty — browse events to add tickets.</div>`;
+          qs("#cart-total").textContent = "₹0";
+          goCheckout.disabled = true;
+          return;
+        }
+        goCheckout.disabled = false;
+        let total = 0;
+        list.forEach((item) => {
+          total += item.quantity * item.price;
+          const node = document.createElement("div");
+          node.className =
+            "flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm";
+          node.innerHTML = `
+      <img src="${item.image}" alt="${escapeHtml(
+            item.name
+          )}" class="w-24 h-20 object-cover rounded-md">
+      <div class="flex-grow">
+        <div class="font-bold text-indigo-700">${escapeHtml(item.name)}</div>
+        <div class="text-sm text-gray-500">${escapeHtml(item.date)}</div>
+        <div class="mt-2 flex items-center gap-2">
+          <button data-id="${
+            item.id
+          }" class="qty-dec text-indigo-600 border border-indigo-600 px-2 rounded">-</button>
+          <span class="px-2">${item.quantity}</span>
+          <button data-id="${
+            item.id
+          }" class="qty-inc text-indigo-600 border border-indigo-600 px-2 rounded">+</button>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-lg font-semibold">₹${item.price * item.quantity}</div>
+        <button data-id="${
+          item.id
+        }" class="remove-item text-red-500 mt-2">Remove</button>
+      </div>
+    `;
+          container.appendChild(node);
+        });
+        qs("#cart-total").textContent = `₹${total}`;
+      }
+
+      function addToCart(eventId) {
+        const evt = EVENTS.find((e) => e.id === eventId);
+        if (!evt) return;
+        let cart = getCart();
+        const found = cart.find((i) => i.id === eventId);
+        if (found) found.quantity += 1;
+        else
+          cart.push({
+            id: evt.id,
+            name: evt.name,
+            date: evt.date,
+            price: evt.price,
+            image: evt.image,
+            quantity: 1,
+          });
+        saveCart(cart);
+        showToast(`${evt.name} added to cart`, "success");
+      }
+
+      function showSection(id) {
+        qsa(".page-section").forEach((sec) => (sec.style.display = "none"));
+        const el = qs("#" + id);
+        if (el) el.style.display = "block";
+        if (id === "events") renderEventsGrid();
+        if (id === "cart") renderCart();
+        if (id === "checkout") {
+          const totalTickets = getCart().reduce((s, i) => s + i.quantity, 0);
+          qs("#cf-qty").value = totalTickets || 1;
+        }
+        if (id === "confirmation") renderConfirmation();
+        window.location.hash = id;
+        window.scroll({ top: 0, left: 0, behavior: "smooth" });
+      }
+      window.showSection = showSection;
+      window.addEventListener("hashchange", () => {
+        const id = window.location.hash
+          ? window.location.hash.substring(1)
+          : "home";
+        showSection(id);
+      });
+
+      function renderConfirmation() {
+        const summaryEl = qs("#confirmation-summary");
+        const booking = JSON.parse(
+          sessionStorage.getItem("pratishtha_booking") || "null"
+        );
+        if (!booking) {
+          summaryEl.innerHTML = `<div class="text-center text-gray-500">No booking found. Please complete checkout first.</div>`;
+          return;
+        }
+        const cart = booking.cart || [];
+        const itemsHtml = cart
+          .map(
+            (i) => `
+    <div class="flex justify-between py-1">
+      <div>${escapeHtml(i.name)} x ${i.quantity}</div>
+      <div class="font-semibold text-teal-600">₹${i.price * i.quantity}</div>
+    </div>`
+          )
+          .join("");
+        const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+        summaryEl.innerHTML = `
+    <div class="mb-4"><strong>Name:</strong> ${escapeHtml(
+      booking.name
+    )}<br><strong>Email:</strong> ${escapeHtml(
+          booking.email
+        )}<br><strong>PRN:</strong> ${escapeHtml(booking.prn)}</div>
+    <div><strong>Tickets:</strong></div>
+    <div class="mt-2">${itemsHtml}</div>
+    <div class="mt-4 border-t pt-3 font-bold text-lg flex justify-between"><div>Final Total</div><div class="text-teal-600">₹${total}</div></div>
+  `;
+      }
+
+      // ---------------- INIT ----------------
+
+      document.addEventListener("DOMContentLoaded", () => {
+        renderFeatured();
+        renderEventsGrid("all");
+        updateCartBadge();
+
+        // Hide preloader if present
+        setTimeout(() => {
+          const pre = qs("#preloader");
+          if (pre) pre.style.display = "none";
+        }, 600);
+
+        // Nav
+        qsa("a[data-target]").forEach((a) =>
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            showSection(a.dataset.target);
+            qs("#mobile-menu").style.display = "none";
+          })
+        );
+
+        qs("#hamburger").addEventListener("click", () => {
+          const menu = qs("#mobile-menu");
+          menu.style.display =
+            menu.style.display === "block" ? "none" : "block";
+        });
+
+        qs("#open-cart").addEventListener("click", () => showSection("cart"));
+
+        // Delegated clicks
+        document.body.addEventListener("click", (e) => {
+          const book = e.target.closest(".book-btn");
+          if (book) {
+            const id = parseInt(book.dataset.id);
+            if (id) addToCart(id);
+            return;
+          }
+
+          const inc = e.target.closest(".qty-inc");
+          const dec = e.target.closest(".qty-dec");
+          const rm = e.target.closest(".remove-item");
+          if (inc || dec || rm) {
+            const id = parseInt((inc || dec || rm).dataset.id);
+            let cart = getCart();
+            const item = cart.find((i) => i.id === id);
+            if (!item) return;
+            if (inc) {
+              item.quantity += 1;
+            } else if (dec) {
+              if (item.quantity > 1) item.quantity -= 1;
+            } else if (rm) {
+              cart = cart.filter((i) => i.id !== id);
+            }
+            saveCart(cart);
+            renderCart();
+            return;
+          }
+
+          const filter = e.target.closest(".filter-btn");
+          if (filter) {
+            qsa(".filter-btn").forEach((b) =>
+              b.classList.remove("bg-indigo-500", "text-white")
+            );
+            filter.classList.add("bg-indigo-500", "text-white");
+            const cat =
+              filter.dataset.cat === "all" ? "all" : filter.dataset.cat;
+            renderEventsGrid(cat);
+            return;
+          }
+        });
+
+        qs("#go-checkout").addEventListener("click", () =>
+          showSection("checkout")
+        );
+        qs("#checkout-cancel").addEventListener("click", () =>
+          showSection("cart")
+        );
+
+        qs("#checkout-form").addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const name = qs("#cf-name").value.trim();
+          const email = qs("#cf-email").value.trim();
+          const prn = qs("#cf-prn").value.trim();
+          const qty = parseInt(qs("#cf-qty").value);
+          const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!name || !email || !prn || !qty || qty < 1) {
+            showToast("Please fill required fields correctly", "error");
+            return;
+          }
+          if (!emailRx.test(email)) {
+            showToast("Please input a valid email", "error");
+            return;
+          }
+          const booking = {
+            name,
+            email,
+            prn,
+            qty,
+            cart: getCart(),
+            bookingId: "PRT" + Date.now(),
+          };
+          sessionStorage.setItem("pratishtha_booking", JSON.stringify(booking));
+
+          localStorage.removeItem(STORAGE_KEY);
+          updateCartBadge();
+          showToast("Booking confirmed", "success");
+          setTimeout(() => showSection("confirmation"), 700);
+        });
+
+        qs("#back-home").addEventListener("click", () => {
+          showSection("home");
+        });
+
+        const initial = window.location.hash
+          ? window.location.hash.substring(1)
+          : "home";
+        showSection(initial);
+      });
+    </script>
+  </body>
+</html>
